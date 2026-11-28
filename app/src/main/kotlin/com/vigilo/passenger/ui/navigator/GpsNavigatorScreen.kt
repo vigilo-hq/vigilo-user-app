@@ -435,6 +435,8 @@ fun GpsNavigatorScreen(
             }
         }
     }
+
+        Spacer(modifier = Modifier.height(24.dp))
 }
 
 private fun haversineDistance(lat1: Double, lon1: Double, lat2: Double, lon2: Double): Double {

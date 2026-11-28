@@ -69,7 +69,6 @@ fun MainScreen(
                                 .background(VigiloSurgeNormal)
                         )
                         Column(modifier = Modifier.weight(1f)) {
-                            // Top branding: Clean "VIGILO" without "// URBAN RADAR"
                             Text(
                                 text = "VIGILO",
                                 color = MaterialTheme.colorScheme.onSurface,
@@ -90,7 +89,7 @@ fun MainScreen(
                     }
                 },
                 actions = {
-                    // Operational Status Pill (Rounded 20dp)
+                    // Operational Status Pill
                     Box(
                         modifier = Modifier
                             .padding(end = 12.dp)
@@ -123,12 +122,12 @@ fun MainScreen(
             )
         },
         bottomBar = {
-            // Sleek, Thinner Floating Pill Navigation Bar (54dp height)
+            // Truly Floating Pill Navigation Bar (54dp height with 24dp bottom clearance and elevation shadow)
             Box(
                 modifier = Modifier
                     .fillMaxWidth()
                     .navigationBarsPadding()
-                    .padding(horizontal = 20.dp, vertical = 6.dp),
+                    .padding(start = 24.dp, end = 24.dp, bottom = 24.dp, top = 8.dp),
                 contentAlignment = Alignment.Center
             ) {
                 Surface(
@@ -139,8 +138,9 @@ fun MainScreen(
                     color = MaterialTheme.colorScheme.surfaceContainer.copy(alpha = 0.95f),
                     border = androidx.compose.foundation.BorderStroke(
                         1.dp,
-                        MaterialTheme.colorScheme.outlineVariant.copy(alpha = 0.4f)
+                        MaterialTheme.colorScheme.outlineVariant.copy(alpha = 0.5f)
                     ),
+                    shadowElevation = 10.dp,
                     tonalElevation = 6.dp
                 ) {
                     Row(

@@ -261,6 +261,8 @@ fun SettingsScreen(
                 lineHeight = 16.sp
             )
         }
+
+        Spacer(modifier = Modifier.height(24.dp))
     }
 }
 

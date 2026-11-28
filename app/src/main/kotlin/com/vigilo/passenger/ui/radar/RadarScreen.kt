@@ -181,5 +181,7 @@ fun RadarScreen(
             crowdProbability = selectedCamera?.crowdProbability ?: 0f,
             fps = selectedCamera?.fps ?: 0f
         )
+
+        Spacer(modifier = Modifier.height(24.dp))
     }
 }
