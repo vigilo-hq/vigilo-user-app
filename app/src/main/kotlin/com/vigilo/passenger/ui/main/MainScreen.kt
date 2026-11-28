@@ -16,6 +16,8 @@ import androidx.compose.material3.*
 import androidx.compose.runtime.*
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.res.painterResource
+import com.vigilo.passenger.R
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.vector.ImageVector
@@ -62,11 +64,11 @@ fun MainScreen(
                             .fillMaxWidth()
                             .padding(end = 8.dp)
                     ) {
-                        Box(
-                            modifier = Modifier
-                                .size(10.dp)
-                                .clip(CircleShape)
-                                .background(VigiloSurgeNormal)
+                        Icon(
+                            painter = painterResource(id = R.drawable.ic_vigilo_logo),
+                            contentDescription = "Vigilo Logo",
+                            tint = MaterialTheme.colorScheme.primary,
+                            modifier = Modifier.size(28.dp)
                         )
                         Column(modifier = Modifier.weight(1f)) {
                             Text(
