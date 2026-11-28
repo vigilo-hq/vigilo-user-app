@@ -57,37 +57,27 @@ fun MainScreen(
         topBar = {
             TopAppBar(
                 title = {
-                    Row(
-                        verticalAlignment = Alignment.CenterVertically,
-                        horizontalArrangement = Arrangement.spacedBy(10.dp),
+                    Column(
                         modifier = Modifier
                             .fillMaxWidth()
                             .padding(end = 8.dp)
                     ) {
-                        Icon(
-                            painter = painterResource(id = R.drawable.ic_vigilo_logo),
-                            contentDescription = "Vigilo Logo",
-                            tint = MaterialTheme.colorScheme.primary,
-                            modifier = Modifier.size(28.dp)
+                        Text(
+                            text = "VIGILO",
+                            color = MaterialTheme.colorScheme.onSurface,
+                            fontSize = 16.sp,
+                            fontFamily = FontFamily.Monospace,
+                            fontWeight = FontWeight.Black,
+                            letterSpacing = 2.sp,
+                            maxLines = 1
                         )
-                        Column(modifier = Modifier.weight(1f)) {
-                            Text(
-                                text = "VIGILO",
-                                color = MaterialTheme.colorScheme.onSurface,
-                                fontSize = 16.sp,
-                                fontFamily = FontFamily.Monospace,
-                                fontWeight = FontWeight.Black,
-                                letterSpacing = 2.sp,
-                                maxLines = 1
-                            )
-                            Text(
-                                text = overview.stationName.ifBlank { "Pedestrian Safety Radar" },
-                                color = MaterialTheme.colorScheme.primary,
-                                fontSize = 10.sp,
-                                maxLines = 1,
-                                overflow = TextOverflow.Ellipsis
-                            )
-                        }
+                        Text(
+                            text = overview.stationName.ifBlank { "Pedestrian Safety Radar" },
+                            color = MaterialTheme.colorScheme.primary,
+                            fontSize = 10.sp,
+                            maxLines = 1,
+                            overflow = TextOverflow.Ellipsis
+                        )
                     }
                 },
                 actions = {

@@ -124,13 +124,7 @@ fun SettingsScreen(
                     )
                 }
 
-                // Cloud Status Dot
-                Box(
-                    modifier = Modifier
-                        .size(8.dp)
-                        .clip(CircleShape)
-                        .background(if (pingResult?.first == false) VigiloSurgeCritical else VigiloSurgeNormal)
-                )
+
             }
 
             // Connection Diagnostic Result
