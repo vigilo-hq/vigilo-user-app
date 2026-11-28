@@ -48,6 +48,7 @@ fun MainScreen(
     val userLocation by viewModel.userLocation.collectAsStateWithLifecycle()
     val serverUrl by viewModel.serverUrl.collectAsStateWithLifecycle()
     val isRefreshing by viewModel.isRefreshing.collectAsStateWithLifecycle()
+    val isOutOfRange by viewModel.isOutOfRange.collectAsStateWithLifecycle()
     val isPinging by viewModel.isPinging.collectAsStateWithLifecycle()
     val pingResult by viewModel.pingResult.collectAsStateWithLifecycle()
 
@@ -182,7 +183,9 @@ fun MainScreen(
                     selectedCamera = selectedCamera,
                     onSelectCamera = { viewModel.selectCamera(it) },
                     onRefresh = { viewModel.refreshData() },
-                    isRefreshing = isRefreshing
+                    isRefreshing = isRefreshing,
+                    userLocation = userLocation,
+                    isOutOfRange = isOutOfRange
                 )
                 1 -> GpsNavigatorScreen(
                     currentLocation = userLocation,

@@ -21,6 +21,8 @@ data class CameraFeed(
     val gatheringsCount: Int = 0,
     val streamUrl: String = "",
     val mjpegUrl: String = "",
+    val streamToken: String? = null,
+    val distanceMeters: Double? = null,
     val fps: Float = 0.0f,
     val status: String = "ONLINE"
 )
@@ -35,6 +37,7 @@ data class NearestCameraResult(
     val stationName: String? = null,
     val streamUrl: String? = null,
     val mjpegUrl: String? = null,
+    val streamToken: String? = null,
     val lat: Double? = null,
     val lon: Double? = null,
     val personCount: Int? = null,

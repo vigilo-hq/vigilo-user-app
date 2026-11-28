@@ -33,6 +33,9 @@ class MainScreenViewModel(
     private val _userLocation = MutableStateFlow<PassengerCoordinates?>(null)
     val userLocation: StateFlow<PassengerCoordinates?> = _userLocation.asStateFlow()
 
+    private val _isOutOfRange = MutableStateFlow(false)
+    val isOutOfRange: StateFlow<Boolean> = _isOutOfRange.asStateFlow()
+
     private val _selectedTab = MutableStateFlow(0)
     val selectedTab: StateFlow<Int> = _selectedTab.asStateFlow()
 
@@ -69,19 +72,15 @@ class MainScreenViewModel(
 
     fun updateLocation(coords: PassengerCoordinates) {
         _userLocation.value = coords
-        // If nearest hasn't been scanned yet, do so automatically
-        if (_nearestResult.value == null) {
-            scanNearest()
+        viewModelScope.launch {
+            syncNearbyCamerasAndNearest(coords)
         }
     }
 
     fun scanNearest() {
         val coords = _userLocation.value ?: return
         viewModelScope.launch {
-            val result = apiClient.getNearestCamera(coords.latitude, coords.longitude, _selectedCamera.value?.camId)
-            if (result != null) {
-                _nearestResult.value = result
-            }
+            syncNearbyCamerasAndNearest(coords)
         }
     }
 
@@ -110,18 +109,13 @@ class MainScreenViewModel(
 
     private fun loadData() {
         viewModelScope.launch {
-            val fetchedCameras = apiClient.getCameras()
-            _cameras.value = fetchedCameras
-
-            // Maintain current selection if still present, or pick first online camera
-            if (_selectedCamera.value == null && fetchedCameras.isNotEmpty()) {
-                val firstActive = fetchedCameras.firstOrNull { it.active } ?: fetchedCameras.first()
-                _selectedCamera.value = firstActive
-            } else if (_selectedCamera.value != null) {
-                val updated = fetchedCameras.find { it.camId == _selectedCamera.value?.camId }
-                if (updated != null) {
-                    _selectedCamera.value = updated
-                }
+            val loc = _userLocation.value
+            if (loc != null) {
+                syncNearbyCamerasAndNearest(loc)
+            } else {
+                // If location is not yet fixed, query overview only
+                _cameras.value = emptyList()
+                _selectedCamera.value = null
             }
 
             val fetchedOverview = apiClient.getOverview()
@@ -129,19 +123,40 @@ class MainScreenViewModel(
         }
     }
 
+    private suspend fun syncNearbyCamerasAndNearest(coords: PassengerCoordinates) {
+        // Enforce 500m geofence radius querying Geo Server
+        val fetchedCameras = apiClient.getCameras(coords.latitude, coords.longitude, 500f)
+        _cameras.value = fetchedCameras
+
+        if (fetchedCameras.isEmpty()) {
+            _isOutOfRange.value = true
+            _selectedCamera.value = null
+        } else {
+            _isOutOfRange.value = false
+            val currentId = _selectedCamera.value?.camId
+            val existing = fetchedCameras.find { it.camId == currentId }
+            _selectedCamera.value = existing ?: fetchedCameras.firstOrNull { it.active } ?: fetchedCameras.first()
+        }
+
+        val nearest = apiClient.getNearestCamera(
+            lat = coords.latitude,
+            lon = coords.longitude,
+            currentCamId = _selectedCamera.value?.camId,
+            radiusM = 500f
+        )
+        _nearestResult.value = nearest
+        if (nearest != null && nearest.matched && _selectedCamera.value == null) {
+            _selectedCamera.value = fetchedCameras.find { it.camId == nearest.camId }
+        }
+    }
+
     private fun startPeriodicSync() {
         viewModelScope.launch {
             while (isActive) {
-                delay(5000L) // Poll every 5s for crowd telemetry updates
-                val fetchedCameras = apiClient.getCameras()
-                if (fetchedCameras.isNotEmpty()) {
-                    _cameras.value = fetchedCameras
-                    val currentId = _selectedCamera.value?.camId
-                    if (currentId != null) {
-                        fetchedCameras.find { it.camId == currentId }?.let {
-                            _selectedCamera.value = it
-                        }
-                    }
+                delay(4000L) // Poll every 4s for crowd telemetry updates
+                val loc = _userLocation.value
+                if (loc != null) {
+                    syncNearbyCamerasAndNearest(loc)
                 }
                 val fetchedOverview = apiClient.getOverview()
                 _overview.value = fetchedOverview
@@ -153,9 +168,15 @@ class MainScreenViewModel(
         viewModelScope.launch {
             while (isActive) {
                 delay(10000L) // Cloud keep-alive pulse every 10s
-                val activeCamId = _selectedCamera.value?.camId
-                if (!activeCamId.isNullOrBlank()) {
-                    apiClient.sendHeartbeat(activeCamId)
+                val activeCam = _selectedCamera.value
+                val loc = _userLocation.value
+                if (activeCam != null) {
+                    apiClient.sendHeartbeat(
+                        camId = activeCam.camId,
+                        lat = loc?.latitude,
+                        lon = loc?.longitude,
+                        token = activeCam.streamToken
+                    )
                 }
             }
         }
