@@ -1,8 +1,8 @@
 package com.vigilo.passenger.ui.components
 
 import android.graphics.Bitmap
-import androidx.compose.animation.AnimatedVisibility
-import androidx.compose.foundation.Image
+import android.graphics.Rect
+import androidx.compose.foundation.Canvas
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
@@ -22,8 +22,8 @@ import androidx.compose.runtime.*
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
-import androidx.compose.ui.graphics.asImageBitmap
-import androidx.compose.ui.layout.ContentScale
+import androidx.compose.ui.graphics.drawscope.drawIntoCanvas
+import androidx.compose.ui.graphics.nativeCanvas
 import androidx.compose.ui.text.font.FontFamily
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextOverflow
@@ -31,7 +31,10 @@ import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import com.vigilo.passenger.data.network.MjpegStreamParser
 import com.vigilo.passenger.ui.theme.*
+import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.flow.catch
+import kotlinx.coroutines.flow.conflate
+import kotlinx.coroutines.flow.flowOn
 
 @Composable
 fun MjpegVideoPlayer(
@@ -64,6 +67,8 @@ fun MjpegVideoPlayer(
         var frameCount = 0
 
         parser.streamFrames(streamUrl)
+            .flowOn(Dispatchers.IO)
+            .conflate() // Real-time frame dropping: avoids buffer queue delay
             .catch { e ->
                 streamError = e.message ?: "Failed to connect to video feed"
                 isBuffering = false
@@ -89,13 +94,18 @@ fun MjpegVideoPlayer(
             .background(MaterialTheme.colorScheme.surfaceContainer)
             .border(1.dp, MaterialTheme.colorScheme.outlineVariant.copy(alpha = 0.4f), RoundedCornerShape(24.dp))
     ) {
+        // Direct Hardware-Accelerated Canvas Rendering (Zero Compose Recomposition Overhead)
         if (latestBitmap != null && !isSuspended) {
-            Image(
-                bitmap = latestBitmap!!.asImageBitmap(),
-                contentDescription = "Live feed from $cameraName",
-                contentScale = ContentScale.Crop,
-                modifier = Modifier.fillMaxSize()
-            )
+            val bmp = latestBitmap
+            if (bmp != null && !bmp.isRecycled) {
+                Canvas(modifier = Modifier.fillMaxSize()) {
+                    drawIntoCanvas { canvas ->
+                        val srcRect = Rect(0, 0, bmp.width, bmp.height)
+                        val dstRect = Rect(0, 0, size.width.toInt(), size.height.toInt())
+                        canvas.nativeCanvas.drawBitmap(bmp, srcRect, dstRect, null)
+                    }
+                }
+            }
         } else {
             // CCTV Standby / Connecting Viewfinder Frame
             Box(
@@ -270,7 +280,7 @@ fun MjpegVideoPlayer(
                 )
             }
 
-            // Explicitly separated circular buttons with no touch-target collision
+            // Separated circular action buttons
             Row(
                 horizontalArrangement = Arrangement.spacedBy(10.dp),
                 verticalAlignment = Alignment.CenterVertically

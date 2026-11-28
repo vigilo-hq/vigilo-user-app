@@ -72,7 +72,7 @@ fun SettingsScreen(
                     .padding(horizontal = 10.dp, vertical = 5.dp)
             ) {
                 Text(
-                    text = "v1.1.0",
+                    text = "v1.1.1",
                     color = MaterialTheme.colorScheme.primary,
                     fontSize = 10.sp,
                     fontFamily = FontFamily.Monospace,
